@@ -73,7 +73,7 @@ docker-compose up -d
 
 ブラウザで以下にアクセス:
 ```
-http://localhost
+http://localhost:5000
 ```
 
 4. **停止**
@@ -84,10 +84,11 @@ docker-compose down
 
 #### Docker Compose の構成
 
-- **フロントエンド (Nginx)**: ポート 80
 - **バックエンド (Flask)**: ポート 5000
-- 2つのコンテナが Docker ネットワークで接続
-- Nginx がリバースプロキシとして `/api/` リクエストをバックエンドに転送
+  - フロントエンド静的ファイル (HTML/CSS/JS) の配信
+  - API エンドポイントの処理
+- **PostgreSQL**: ポート 5432 (将来の会話履歴永続化用)
+- Flask が単一コンテナで静的ファイル配信とAPIの両方を担当
 
 ---
 
