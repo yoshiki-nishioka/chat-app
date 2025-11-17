@@ -1,45 +1,57 @@
-from flask import Flask, request, jsonify, send_from_directory
-from flask_cors import CORS
-from bedrock_client import BedrockClient
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import Optional, List
 from datetime import datetime
+from bedrock_client import BedrockClient
 import uuid
-import os
 
-app = Flask(__name__, static_folder='/app/frontend')
-CORS(app)
+app = FastAPI(title="Bedrock Chat API")
+
+# CORS設定
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Initialize Bedrock client
 bedrock_client = BedrockClient()
 
 # In-memory storage for conversation history
-# Format: {session_id: [{"role": "user/assistant", "content": "...", "timestamp": "..."}]}
 conversation_history = {}
 
-@app.route('/')
-def index():
-    """Serve the frontend index.html"""
-    return send_from_directory(app.static_folder, 'index.html')
+# Pydantic models
+class ChatRequest(BaseModel):
+    message: str
+    session_id: Optional[str] = None
 
-@app.route('/<path:path>')
-def serve_static(path):
-    """Serve static files (CSS, JS)"""
-    return send_from_directory(app.static_folder, path)
+class ChatResponse(BaseModel):
+    response: str
+    session_id: str
 
-@app.route('/api/chat', methods=['POST'])
-def chat():
+class Message(BaseModel):
+    role: str
+    content: str
+    timestamp: str
+
+class HistoryResponse(BaseModel):
+    history: List[Message]
+
+class ClearResponse(BaseModel):
+    message: str
+
+# API endpoints
+@app.post("/api/chat", response_model=ChatResponse)
+async def chat(request: ChatRequest):
     """
     Handle chat requests
-    Request body: {"message": "user message", "session_id": "session_id"}
-    Response: {"response": "assistant response", "session_id": "session_id"}
     """
     try:
-        data = request.get_json()
-
-        if not data or 'message' not in data:
-            return jsonify({"error": "Message is required"}), 400
-
-        user_message = data['message']
-        session_id = data.get('session_id', str(uuid.uuid4()))
+        user_message = request.message
+        session_id = request.session_id or str(uuid.uuid4())
 
         # Initialize session if it doesn't exist
         if session_id not in conversation_history:
@@ -71,47 +83,53 @@ def chat():
         }
         conversation_history[session_id].append(assistant_msg)
 
-        return jsonify({
-            "response": assistant_response,
-            "session_id": session_id
-        })
+        return ChatResponse(
+            response=assistant_response,
+            session_id=session_id
+        )
 
     except Exception as e:
-        import traceback
         print(f"Error in chat endpoint: {str(e)}")
+        import traceback
         print(traceback.format_exc())
-        return jsonify({"error": str(e)}), 500
+        raise HTTPException(status_code=500, detail=str(e))
 
-@app.route('/api/history/<session_id>', methods=['GET'])
-def get_history(session_id):
+@app.get("/api/history/{session_id}", response_model=HistoryResponse)
+async def get_history(session_id: str):
     """
     Get conversation history for a session
-    Response: {"history": [{"role": "...", "content": "...", "timestamp": "..."}]}
     """
     try:
         if session_id not in conversation_history:
-            return jsonify({"history": []})
+            return HistoryResponse(history=[])
 
-        return jsonify({
-            "history": conversation_history[session_id]
-        })
+        return HistoryResponse(
+            history=[Message(**msg) for msg in conversation_history[session_id]]
+        )
 
     except Exception as e:
         print(f"Error in history endpoint: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+        raise HTTPException(status_code=500, detail=str(e))
 
-@app.route('/api/clear/<session_id>', methods=['DELETE'])
-def clear_history(session_id):
+@app.delete("/api/clear/{session_id}", response_model=ClearResponse)
+async def clear_history(session_id: str):
     """Clear conversation history for a session"""
     try:
         if session_id in conversation_history:
             del conversation_history[session_id]
 
-        return jsonify({"message": "History cleared successfully"})
+        return ClearResponse(message="History cleared successfully")
 
     except Exception as e:
         print(f"Error in clear endpoint: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+        raise HTTPException(status_code=500, detail=str(e))
 
-if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+# Health check endpoint
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for container orchestration"""
+    return {"status": "healthy"}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=5000)

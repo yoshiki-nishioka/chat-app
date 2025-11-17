@@ -1,3 +1,6 @@
+# Python backend with FastAPI
+# Note: React frontend should be built locally before docker build
+# Run: cd frontend && npm run build
 FROM python:3.10-slim
 
 # Copy Netskope certificate
@@ -22,11 +25,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy backend application code
 COPY backend/ .
 
-# Copy frontend files
-COPY frontend/ /app/frontend
-
 # Expose port
 EXPOSE 5000
 
 # Run the application
-CMD ["python", "app.py"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "5000"]
