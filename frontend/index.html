@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bedrock Chat App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Bedrock Chat App</h1>
+            <button id="clearBtn" class="clear-btn">履歴をクリア</button>
+        </header>
+
+        <main class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <p>こんにちは！何でも聞いてください。</p>
+            </div>
+        </main>
+
+        <footer class="input-container">
+            <div class="input-wrapper">
+                <textarea
+                    id="messageInput"
+                    class="message-input"
+                    placeholder="メッセージを入力してください..."
+                    rows="1"
+                ></textarea>
+                <button id="sendBtn" class="send-btn">送信</button>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
