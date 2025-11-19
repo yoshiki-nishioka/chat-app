@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import './ChatMessage.css'
 
 function ChatMessage({ message }) {
   const { role, content, timestamp } = message
   const isUser = role === 'user'
+  const [copied, setCopied] = useState(false)
 
   const formatTime = (timestamp) => {
     const date = new Date(timestamp)
@@ -10,6 +12,16 @@ function ChatMessage({ message }) {
       hour: '2-digit',
       minute: '2-digit'
     })
+  }
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(content)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (err) {
+      console.error('Failed to copy:', err)
+    }
   }
 
   return (
@@ -25,6 +37,13 @@ function ChatMessage({ message }) {
       <div className="message-content">
         {content}
       </div>
+      <button
+        className="copy-button"
+        onClick={handleCopy}
+        title="メッセージをコピー"
+      >
+        {copied ? '✓ コピー済み' : 'コピー'}
+      </button>
     </div>
   )
 }

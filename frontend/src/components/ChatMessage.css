@@ -58,4 +58,38 @@
   line-height: 1.6;
   white-space: pre-wrap;
   word-wrap: break-word;
+  margin-bottom: 8px;
+}
+
+.copy-button {
+  background-color: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 4px;
+}
+
+.copy-button:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.copy-button:active {
+  transform: scale(0.95);
+}
+
+.user-message .copy-button {
+  background-color: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+}
+
+.user-message .copy-button:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.assistant-message .copy-button {
+  color: #666;
 }
