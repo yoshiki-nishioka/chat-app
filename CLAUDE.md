@@ -52,6 +52,37 @@ ENV REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 RUN pip install ...  # Must come AFTER certificate setup
 ```
 
+## Tool Usage Guidelines
+
+### MCP Tools Priority
+
+When multiple tools can accomplish the same task, **always prioritize MCP tools over bash commands**:
+
+**GitHub Operations**
+- ✅ Use `mcp__github__github_create_pull_request` for creating PRs
+- ✅ Use `mcp__github__github_get_pull_requests` for listing PRs
+- ✅ Use `mcp__github__github_get_issue` for fetching issue details
+- ✅ Use `mcp__github__github_search_repositories` for repo search
+- ❌ Avoid `gh pr create`, `gh pr list`, `gh issue view` bash commands
+
+**Jira Operations**
+- ✅ Use `mcp__jira__jira_get_issue` for fetching issue details
+- ✅ Use `mcp__jira__jira_search_issues` for searching issues
+- ✅ Use `mcp__jira__jira_create_issue` for creating issues
+- ❌ Avoid any Jira CLI bash commands
+
+**Reasoning:**
+- MCP tools provide structured, type-safe APIs
+- Better error handling and validation
+- Consistent with Claude Code best practices
+- More reliable and maintainable
+
+**When to Use Bash Commands:**
+- Git operations (commit, push, branch management, status, diff, log)
+- Docker operations (compose, logs, restart, ps)
+- Build commands (npm, pip, maven)
+- File system operations not covered by MCP (find, ls, etc.)
+
 ## Development Commands
 
 ### Docker (Production)
